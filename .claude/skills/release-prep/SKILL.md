@@ -1,10 +1,10 @@
 ---
-name: "ship"
+name: "release-prep"
 description: "Cuts an <app> release: derives the bump from conventional commits, bumps the version in pyproject.toml, prepends CHANGELOG.md, opens one release PR tagged vX.Y.Z — never runs uv add/sync or commits uv.lock from the release context."
 division: core
 ---
 
-# <app> ship skill
+# <app> release-prep skill
 
 > Reusable workflow for cutting an <app> release PR. An agent invokes this
 > skill; the agent supplies the role, the skill supplies the workflow.
