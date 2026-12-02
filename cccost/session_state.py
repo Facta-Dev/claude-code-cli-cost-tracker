@@ -63,7 +63,7 @@ def bill_new_lines(state: dict, transcript_path: str, prices) -> None:
     # Subagent transcripts live next to the main file and bill to the same
     # session: <slug>/<session-id>/subagents/*.jsonl
     sid_dir = Path(transcript_path).parent / Path(transcript_path).stem / "subagents"
-    for sub in sorted(glob.glob(str(sid_dir / "*.jsonl"))):
+    for sub in sorted(glob.glob(str(sid_dir / "**" / "*.jsonl"), recursive=True)):
         files.setdefault(sub, 0)
 
     billed: list[str] = list(state.get("billed") or [])
