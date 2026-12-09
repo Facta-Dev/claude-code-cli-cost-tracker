@@ -18,15 +18,30 @@ from cccost.report import report
 from cccost.transcript import discover, iter_turns, parse_ts, repo_of
 
 
-def build(projects_dir: Path, repos: list[str] | None, prices: Prices):
-    """Return (session rows, turn rows, skipped repo names)."""
+def build(projects_dir: Path, repos: list[str] | None, prices: Prices, since=None):
+    """Return (session rows, turn rows, skipped repo names).
+
+    ``since`` (a timezone-aware datetime, from ``--last``) skips a session
+    whose transcripts all predate it: none of its turns can appear in the
+    window, and a multi-hundred-MB old transcript otherwise dominates the
+    run. A session with any newer file is parsed wholesale and trimmed per
+    turn by the caller, so repo attribution keeps the full cwd history.
+    """
     session_rows, turn_rows = [], []
     skipped: set[str] = set()
     wanted = {r.lower() for r in repos} if repos else None
 
     for (slug, session_id), paths in sorted(discover(projects_dir).items()):
+        paths = sorted(paths)
+        if since is not None:
+            try:
+                newest = max(path.stat().st_mtime for path in paths)
+            except OSError:
+                newest = None
+            if newest is not None and newest < since.timestamp():
+                continue
         turns = []
-        for path in sorted(paths):
+        for path in paths:
             turns.extend(iter_turns(path))
         if not turns:
             continue

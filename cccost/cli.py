@@ -95,7 +95,12 @@ def main(argv: list[str] | None = None) -> int:
         return full_report(proj, args.repo, prices, args.out_dir or Path("out"),
                            args.curve_bins or 12)
 
-    session_rows, turn_rows, _skipped = build(proj, args.repo, prices)
+    cutoff = (
+        datetime.now(timezone.utc) - timedelta(days=args.last)
+        if args.last
+        else None
+    )
+    session_rows, turn_rows, _skipped = build(proj, args.repo, prices, since=cutoff)
     if not session_rows:
         sys.exit(f"no sessions matched --repo {', '.join(args.repo)}")
 
